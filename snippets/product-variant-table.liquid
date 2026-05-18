@@ -1,0 +1,122 @@
+{% comment %}
+  Renders a multi-variant quick-order table.
+  Accepts:
+  - product: {Object} product object.
+  - block: {Object} passing the block information.
+
+  Usage:
+  {% render 'product-variant-table', product: product, block: block %}
+{% endcomment %}
+
+{{ 'component-variant-table.css' | asset_url | stylesheet_tag }}
+
+<variant-table class="variant-table" data-section-id="{{ section.id }}">
+  {% if block.settings.heading != blank %}
+    <h3 class="variant-table__heading">{{ block.settings.heading }}</h3>
+  {% endif %}
+
+  <div class="variant-table__table">
+    <div class="variant-table__header">
+      <div class="variant-table__header-cell">Variant</div>
+      <div class="variant-table__header-cell">Quantity</div>
+      <div class="variant-table__header-cell">Price</div>
+      <div class="variant-table__header-cell">Variant Total</div>
+    </div>
+
+    {% for variant in product.variants %}
+      {% liquid
+        assign is_available = variant.available
+        assign variant_image = variant.featured_media | default: product.featured_media
+        assign current_qty = 0
+      %}
+
+      <div
+        class="variant-table__row{% unless is_available %} variant-table__row--unavailable{% endunless %}"
+        data-variant-id="{{ variant.id }}"
+        data-variant-price="{{ variant.price }}"
+      >
+        <div class="variant-table__cell variant-table__variant-info">
+          {% if variant_image %}
+            <img
+              src="{{ variant_image | image_url: width: 96 }}"
+              alt="{{ variant.title | escape }}"
+              class="variant-table__image"
+              width="48"
+              height="48"
+              loading="lazy"
+            >
+          {% endif %}
+          <div class="variant-table__variant-details">
+            <p class="variant-table__variant-title">{{ variant.title }}</p>
+            {% if variant.sku != blank %}
+              <p class="variant-table__sku">{{ variant.sku }}</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="variant-table__cell">
+          {% if is_available %}
+            <div class="variant-table__quantity">
+              <button
+                type="button"
+                class="variant-table__quantity-button"
+                name="minus"
+                aria-label="Decrease quantity of {{ variant.title | escape }}"
+                data-variant-id="{{ variant.id }}"
+              >
+                &minus;
+              </button>
+              <input
+                type="number"
+                class="variant-table__quantity-input"
+                name="quantity"
+                id="Quantity-{{ variant.id }}"
+                value="0"
+                min="0"
+                {% if variant.quantity_rule.max != null %}
+                  max="{{ variant.quantity_rule.max }}"
+                {% endif %}
+                step="{{ variant.quantity_rule.increment | default: 1 }}"
+                aria-label="Quantity of {{ variant.title | escape }}"
+                data-variant-id="{{ variant.id }}"
+              >
+              <button
+                type="button"
+                class="variant-table__quantity-button"
+                name="plus"
+                aria-label="Increase quantity of {{ variant.title | escape }}"
+                data-variant-id="{{ variant.id }}"
+              >
+                &plus;
+              </button>
+            </div>
+            <div class="variant-table__error" role="alert" aria-live="polite" hidden></div>
+          {% else %}
+            <span class="variant-table__status">
+              {% if variant.inventory_quantity <= 0 and variant.inventory_policy != 'continue' %}
+                Sold out
+              {% else %}
+                Unavailable
+              {% endif %}
+            </span>
+          {% endif %}
+        </div>
+
+        <div class="variant-table__cell variant-table__price">
+          {% if variant.compare_at_price > variant.price %}
+            <span class="variant-table__price--sale">{{ variant.price | money }}</span>
+            <span class="variant-table__compare-price">{{ variant.compare_at_price | money }}</span>
+          {% else %}
+            {{ variant.price | money }}
+          {% endif %}
+        </div>
+
+        <div class="variant-table__cell variant-table__total" data-variant-total>
+          {{ 0 | times: variant.price | money }}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</variant-table>
+
+<script src="{{ 'variant-table.js' | asset_url }}" defer="defer"></script>
