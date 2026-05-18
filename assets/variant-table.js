@@ -68,13 +68,25 @@ class VariantTable extends HTMLElement {
   }
 
   async sendCartUpdate(variantId, newQuantity, input) {
-    const body = {
-      id: variantId,
-      quantity: newQuantity
-    };
+    const lastCartQty = this.lastSuccessfulQty.get(variantId) || 0;
+    let endpoint, body;
+
+    if (newQuantity === 0) {
+      // Remove from cart
+      endpoint = '/cart/change.js';
+      body = { id: variantId, quantity: 0 };
+    } else if (lastCartQty === 0 && newQuantity > 0) {
+      // Add new item to cart
+      endpoint = '/cart/add.js';
+      body = { items: [{ id: variantId, quantity: newQuantity }] };
+    } else {
+      // Update existing item quantity
+      endpoint = '/cart/change.js';
+      body = { id: variantId, quantity: newQuantity };
+    }
 
     try {
-      const response = await fetch('/cart/change.js', {
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -84,7 +96,8 @@ class VariantTable extends HTMLElement {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        const errorData = await response.json();
+        throw new Error(errorData.description || `HTTP error! status: ${response.status}`);
       }
 
       const cart = await response.json();
@@ -99,7 +112,7 @@ class VariantTable extends HTMLElement {
       const lastQty = this.lastSuccessfulQty.get(variantId) || 0;
       input.value = lastQty;
       this.updateRowTotal(input, lastQty);
-      this.showError(variantId, 'Unable to update quantity. Please try again.');
+      this.showError(variantId, error.message || 'Unable to update quantity. Please try again.');
     }
   }
 

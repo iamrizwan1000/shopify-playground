@@ -232,3 +232,12 @@
     color: rgba(var(--color-foreground), 0.6);
   }
 }
+
+/* Hide default buy buttons and quantity selector when variant table is present */
+.product__info-container .product-form,
+.product__info-container .product-form__quantity,
+.product__info-container .product-form__buttons,
+.product__info-container .shopify-payment-button,
+.product__info-container product-form {
+  display: none !important;
+}
