@@ -722,8 +722,6 @@
                 </product-recommendations>
               {%- when 'icon-with-text' -%}
                 {% render 'icon-with-text', block: block %}
-              {%- when 'variant_table' -%}
-                {% render 'product-variant-table', product: product, block: block %}
             {%- endcase -%}
           {%- endfor -%}
           <a href="{{ product.url }}" class="link product__view-details animate-arrow">
@@ -733,6 +731,8 @@
         </section>
       </div>
     </div>
+
+    {% render 'product-variant-table', product: product %}
 
     {% render 'product-media-modal', variant_images: variant_images %}
 
@@ -2134,19 +2134,6 @@
           "default": "t:sections.main-product.blocks.icon_with_text.settings.heading_3.default",
           "label": "t:sections.main-product.blocks.icon_with_text.settings.heading_3.label",
           "info": "t:sections.main-product.blocks.icon_with_text.settings.heading.info"
-        }
-      ]
-    },
-    {
-      "type": "variant_table",
-      "name": "Variant table",
-      "limit": 1,
-      "settings": [
-        {
-          "type": "text",
-          "id": "heading",
-          "default": "Order Options",
-          "label": "Table heading"
         }
       ]
     }
