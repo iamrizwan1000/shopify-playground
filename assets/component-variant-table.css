@@ -1,0 +1,234 @@
+.variant-table {
+  margin: 2.5rem 0;
+  max-width: 100%;
+}
+
+.variant-table__heading {
+  margin-bottom: 1.5rem;
+  font-size: 1.4rem;
+  letter-spacing: 0.1rem;
+  text-transform: uppercase;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.variant-table__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.variant-table__header {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.1);
+  margin-bottom: 1rem;
+}
+
+.variant-table__header-cell {
+  font-size: 1.1rem;
+  letter-spacing: 0.1rem;
+  text-transform: uppercase;
+  color: rgba(var(--color-foreground), 0.75);
+  font-weight: 400;
+}
+
+.variant-table__header-cell:last-child {
+  text-align: right;
+}
+
+.variant-table__row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 1rem;
+  align-items: center;
+  padding: 1.5rem 0;
+  border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.05);
+}
+
+.variant-table__row:last-child {
+  border-bottom: none;
+}
+
+.variant-table__row--unavailable {
+  opacity: 0.5;
+}
+
+.variant-table__variant-info {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.variant-table__image {
+  width: 4.8rem;
+  height: 4.8rem;
+  object-fit: cover;
+  border-radius: 0.4rem;
+  flex-shrink: 0;
+}
+
+.variant-table__variant-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.variant-table__variant-title {
+  font-size: 1.4rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.variant-table__sku {
+  font-size: 1.1rem;
+  color: rgba(var(--color-foreground), 0.6);
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.05rem;
+}
+
+.variant-table__quantity {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.variant-table__quantity-button {
+  width: 3.6rem;
+  height: 3.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0.1rem solid rgba(var(--color-foreground), 0.2);
+  cursor: pointer;
+  color: rgb(var(--color-foreground));
+  font-size: 1.6rem;
+  line-height: 1;
+  padding: 0;
+}
+
+.variant-table__quantity-button:first-child {
+  border-radius: 0.4rem 0 0 0.4rem;
+  border-right: none;
+}
+
+.variant-table__quantity-button:last-child {
+  border-radius: 0 0.4rem 0.4rem 0;
+  border-left: none;
+}
+
+.variant-table__quantity-button:hover {
+  background-color: rgba(var(--color-foreground), 0.05);
+}
+
+.variant-table__quantity-button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.variant-table__quantity-input {
+  width: 5rem;
+  height: 3.6rem;
+  text-align: center;
+  border: 0.1rem solid rgba(var(--color-foreground), 0.2);
+  border-radius: 0;
+  font-size: 1.4rem;
+  -moz-appearance: textfield;
+  appearance: textfield;
+  background: transparent;
+  color: rgb(var(--color-foreground));
+}
+
+.variant-table__quantity-input::-webkit-outer-spin-button,
+.variant-table__quantity-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.variant-table__quantity-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.variant-table__price {
+  font-size: 1.4rem;
+  color: rgb(var(--color-foreground));
+}
+
+.variant-table__price--sale {
+  color: rgb(var(--color-sale-badge));
+}
+
+.variant-table__compare-price {
+  text-decoration: line-through;
+  color: rgba(var(--color-foreground), 0.6);
+  font-size: 1.2rem;
+  margin-left: 0.5rem;
+}
+
+.variant-table__total {
+  font-size: 1.4rem;
+  font-weight: 600;
+  text-align: right;
+  color: rgb(var(--color-foreground));
+}
+
+.variant-table__error {
+  color: rgb(var(--color-error));
+  font-size: 1.2rem;
+  margin-top: 0.5rem;
+}
+
+.variant-table__status {
+  font-size: 1.2rem;
+  color: rgba(var(--color-foreground), 0.6);
+  font-style: italic;
+}
+
+@media screen and (max-width: 749px) {
+  .variant-table__header {
+    display: none;
+  }
+
+  .variant-table__row {
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+    padding: 2rem;
+    border: 0.1rem solid rgba(var(--color-foreground), 0.1);
+    border-radius: 0.4rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .variant-table__variant-info {
+    width: 100%;
+  }
+
+  .variant-table__quantity {
+    justify-content: flex-start;
+  }
+
+  .variant-table__total {
+    text-align: left;
+  }
+
+  .variant-table__price,
+  .variant-table__total {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .variant-table__price::before {
+    content: 'Price: ';
+    font-size: 1.2rem;
+    color: rgba(var(--color-foreground), 0.6);
+  }
+
+  .variant-table__total::before {
+    content: 'Total: ';
+    font-size: 1.2rem;
+    color: rgba(var(--color-foreground), 0.6);
+  }
+}
