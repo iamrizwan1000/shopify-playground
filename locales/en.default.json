@@ -292,15 +292,6 @@
         "other": "{{ count }} items"
       }
     },
-    "variant_table": {
-      "max_label": "Max",
-      "unlimited": "Unlimited",
-      "total_items": "Total items",
-      "subtotal": "Product subtotal",
-      "tax_note": "Taxes, discounts and shipping calculated at checkout.",
-      "price_label": "Price",
-      "total_label": "Total"
-    },
     "cart": {
       "title": "Your cart",
       "caption": "Cart items",

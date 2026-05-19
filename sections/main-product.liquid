@@ -197,54 +197,6 @@
                     {{ product.description }}
                   </div>
                 {%- endif -%}
-
-                {%- if product.metafields.custom.product_features != blank -%}
-                  <div class="product__accordion accordion quick-add-hidden">
-                    <details id="Details-product-features-{{ section.id }}">
-                      <summary>
-                        <div class="summary__title">
-                          <h2 class="h4 accordion__title inline-richtext">Product Features</h2>
-                        </div>
-                        {{- 'icon-caret.svg' | inline_asset_content -}}
-                      </summary>
-                      <div class="accordion__content rte" id="ProductAccordion-product-features-{{ section.id }}">
-                        {{ product.metafields.custom.product_features }}
-                      </div>
-                    </details>
-                  </div>
-                {%- endif -%}
-
-                {%- if product.metafields.custom.materials_care != blank -%}
-                  <div class="product__accordion accordion quick-add-hidden">
-                    <details id="Details-materials-care-{{ section.id }}">
-                      <summary>
-                        <div class="summary__title">
-                          <h2 class="h4 accordion__title inline-richtext">Materials & Care</h2>
-                        </div>
-                        {{- 'icon-caret.svg' | inline_asset_content -}}
-                      </summary>
-                      <div class="accordion__content rte" id="ProductAccordion-materials-care-{{ section.id }}">
-                        {{ product.metafields.custom.materials_care }}
-                      </div>
-                    </details>
-                  </div>
-                {%- endif -%}
-
-                {%- if product.metafields.custom.merchandising_tips != blank -%}
-                  <div class="product__accordion accordion quick-add-hidden">
-                    <details id="Details-merchandising-tips-{{ section.id }}">
-                      <summary>
-                        <div class="summary__title">
-                          <h2 class="h4 accordion__title inline-richtext">Merchandising Tips</h2>
-                        </div>
-                        {{- 'icon-caret.svg' | inline_asset_content -}}
-                      </summary>
-                      <div class="accordion__content rte" id="ProductAccordion-merchandising-tips-{{ section.id }}">
-                        {{ product.metafields.custom.merchandising_tips }}
-                      </div>
-                    </details>
-                  </div>
-                {%- endif -%}
               {%- when 'sku' -%}
                 <p
                   class="product__sku{% if block.settings.text_style == 'uppercase' %} caption-with-letter-spacing{% elsif block.settings.text_style == 'subtitle' %} subtitle{% endif %}{% if product.selected_or_first_available_variant.sku.size == 0 %} visibility-hidden{% endif %}"
@@ -730,10 +682,6 @@
           </a>
         </section>
       </div>
-    </div>
-
-    <div class="variant-table-section">
-      {% render 'product-variant-table', product: product %}
     </div>
 
     {% render 'product-media-modal', variant_images: variant_images %}

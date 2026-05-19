@@ -110,8 +110,18 @@
   endfor
 -%}
 
-<sticky-header
-  data-sticky-type="always"
+{% liquid
+  assign header_tag = 'div'
+
+  if section.settings.sticky_header_type != 'none'
+    assign header_tag = 'sticky-header'
+  endif
+%}
+
+<{{ header_tag }}
+  {% if header_tag == 'sticky-header' %}
+    data-sticky-type="{{ section.settings.sticky_header_type }}"
+  {% endif %}
   class="header-wrapper color-{{ section.settings.color_scheme }} gradient{% if section.settings.show_line_separator %} header-wrapper--border-bottom{% endif %}"
 >
   {%- liquid
@@ -293,7 +303,7 @@
       </a>
     </div>
   </header>
-</sticky-header>
+</{{ header_tag }}>
 
 {%- if settings.cart_type == 'notification' -%}
   {%- render 'cart-notification',
@@ -550,7 +560,7 @@
           "label": "t:sections.header.settings.sticky_header_type.options__4.label"
         }
       ],
-      "default": "always",
+      "default": "on-scroll-up",
       "label": "t:sections.header.settings.sticky_header_type.label"
     },
     {
