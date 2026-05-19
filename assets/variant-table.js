@@ -3,16 +3,29 @@ class VariantTable extends HTMLElement {
     super();
     this.debounceTimers = new Map();
     this.lastSuccessfulQty = new Map();
+    this._cartIconAbortController = null;
   }
 
   connectedCallback() {
-    this.addEventListener('click', this.handleClick.bind(this));
-    this.addEventListener('change', this.handleChange.bind(this));
+    this._boundHandleClick = this.handleClick.bind(this);
+    this._boundHandleChange = this.handleChange.bind(this);
+    this.addEventListener('click', this._boundHandleClick);
+    this.addEventListener('change', this._boundHandleChange);
     this.syncWithCart();
   }
 
+  disconnectedCallback() {
+    this.removeEventListener('click', this._boundHandleClick);
+    this.removeEventListener('change', this._boundHandleChange);
+    this.debounceTimers.forEach((timer) => clearTimeout(timer));
+    this.debounceTimers.clear();
+    if (this._cartIconAbortController) {
+      this._cartIconAbortController.abort();
+    }
+  }
+
   handleClick(event) {
-    const button = event.target.closest('.variant-table__quantity-button');
+    const button = event.target.closest('.variant-table__quantity-button, .variant-table__delete-button');
     if (!button) return;
 
     const variantId = button.dataset.variantId;
@@ -30,6 +43,9 @@ class VariantTable extends HTMLElement {
       const max = input.max ? parseInt(input.max, 10) : Infinity;
       const newQty = Math.min(max, currentQty + step);
       this.syncVariantQuantity(variantId, newQty, input);
+    } else if (button.name === 'delete') {
+      if (currentQty <= 0) return;
+      this.syncVariantQuantity(variantId, 0, input);
     }
   }
 
@@ -67,7 +83,26 @@ class VariantTable extends HTMLElement {
     this.debounceTimers.set(variantId, timer);
   }
 
+  async fetchCart() {
+    const response = await fetch('/cart.js', {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: {
+        'Accept': 'application/json'
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error('Unable to fetch cart. Please try again.');
+    }
+
+    return response.json();
+  }
+
   async sendCartUpdate(variantId, newQuantity, input) {
+    // Clean up the fired timer so the Map doesn't grow unbounded
+    this.debounceTimers.delete(variantId);
+
     const lastCartQty = this.lastSuccessfulQty.get(variantId) || 0;
     let endpoint, body;
 
@@ -88,6 +123,7 @@ class VariantTable extends HTMLElement {
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
+        credentials: 'same-origin',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json'
@@ -100,19 +136,25 @@ class VariantTable extends HTMLElement {
         throw new Error(errorData.description || `HTTP error! status: ${response.status}`);
       }
 
-      const cart = await response.json();
-
-      // Update from server response to confirm
-      this.updateRowFromCart(cart, variantId);
-      this.updateCartCount(cart);
-      this.lastSuccessfulQty.set(variantId, newQuantity);
+      await response.json(); // Consume body (add.js returns item, change.js returns cart)
     } catch (error) {
       console.error('VariantTable: cart update failed', error);
-      // Revert to last known good quantity
       const lastQty = this.lastSuccessfulQty.get(variantId) || 0;
       input.value = lastQty;
       this.updateRowTotal(input, lastQty);
       this.showError(variantId, error.message || 'Unable to update quantity. Please try again.');
+      return;
+    }
+
+    // POST succeeded — now fetch canonical state separately so a fetch failure
+    // doesn't falsely revert a successful cart update.
+    try {
+      const cart = await this.fetchCart();
+      this.updateRowFromCart(cart, variantId);
+      this.updateCartCount(cart);
+    } catch (fetchError) {
+      console.warn('VariantTable: cart updated but unable to verify state', fetchError);
+      // Keep optimistic UI; user can continue. State will sync on next interaction.
     }
   }
 
@@ -140,30 +182,65 @@ class VariantTable extends HTMLElement {
   }
 
   updateCartCount(cart) {
-    // Update header cart counter
-    const cartCountBadges = document.querySelectorAll('.cart-count-bubble');
-    cartCountBadges.forEach(badge => {
-      if (cart.item_count > 0) {
-        badge.textContent = cart.item_count;
-        badge.classList.remove('hidden');
-      } else {
-        badge.textContent = '';
-        badge.classList.add('hidden');
-      }
-    });
+    // 1. Notify theme components (cart drawer, recipient-form, product-info, etc.)
+    if (typeof publish === 'function' && typeof PUB_SUB_EVENTS !== 'undefined') {
+      publish(PUB_SUB_EVENTS.cartUpdate, {
+        source: 'variant-table',
+        cartData: cart,
+      }).catch(() => {});
+    }
 
-    // Dispatch custom event for other components
-    document.dispatchEvent(new CustomEvent('cart:updated', {
-      detail: { cart }
-    }));
+    // 2. Re-render header cart bubble from server via Section Rendering API.
+    //    This is the same pattern cart.js uses for the cart drawer — always
+    //    fetch fresh server-rendered markup so icons, translations, and
+    //    conditional logic never drift from the Liquid template.
+    const cartIcon = document.getElementById('cart-icon-bubble');
+    if (!cartIcon) return;
+
+    // Cancel any in-flight section fetch so stale responses don't overwrite fresh ones
+    if (this._cartIconAbortController) {
+      this._cartIconAbortController.abort();
+    }
+    this._cartIconAbortController = new AbortController();
+
+    fetch(`${window.routes?.cart_url || '/cart'}?section_id=cart-icon-bubble`, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      signal: this._cartIconAbortController.signal,
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error('Failed to fetch cart icon section');
+        return response.text();
+      })
+      .then((htmlText) => {
+        const html = new DOMParser().parseFromString(htmlText, 'text/html');
+        const source = html.querySelector('.cart-icon-bubble');
+        if (source) cartIcon.innerHTML = source.innerHTML;
+      })
+      .catch((error) => {
+        if (error.name === 'AbortError') return;
+        console.error('VariantTable: failed to update cart icon', error);
+      });
+
+    this.updateFooterTotals(cart);
+  }
+
+  updateFooterTotals(cart) {
+    const totalItemsEl = this.querySelector('[data-total-items]');
+    const subtotalEl = this.querySelector('[data-product-subtotal]');
+
+    if (totalItemsEl) {
+      totalItemsEl.textContent = cart.item_count || 0;
+    }
+
+    if (subtotalEl) {
+      subtotalEl.textContent = this.formatMoney(cart.total_price || 0);
+    }
   }
 
   async syncWithCart() {
     try {
-      const response = await fetch('/cart.js');
-      if (!response.ok) return;
-
-      const cart = await response.json();
+      const cart = await this.fetchCart();
 
       // Update all rows from cart state
       this.querySelectorAll('.variant-table__row').forEach(row => {

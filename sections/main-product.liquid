@@ -732,7 +732,9 @@
       </div>
     </div>
 
-    {% render 'product-variant-table', product: product %}
+    <div class="variant-table-section">
+      {% render 'product-variant-table', product: product %}
+    </div>
 
     {% render 'product-media-modal', variant_images: variant_images %}
 

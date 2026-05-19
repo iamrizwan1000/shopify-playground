@@ -1,6 +1,9 @@
+.variant-table-section {
+  margin-top: 6rem;
+}
+
 .variant-table {
-  margin: 2.5rem 0;
-  max-width: 100%;
+  padding-top: 2rem;
 }
 
 .variant-table__heading {
@@ -13,14 +16,13 @@
 
 .variant-table__table {
   width: 100%;
-  border-collapse: collapse;
 }
 
 .variant-table__header {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1fr;
   gap: 1rem;
-  padding-bottom: 1rem;
+  padding: 2rem 0 1rem;
   border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.1);
   margin-bottom: 1rem;
 }
@@ -33,7 +35,12 @@
   font-weight: 400;
 }
 
-.variant-table__header-cell:last-child {
+.variant-table__header-cell:nth-child(2) {
+  text-align: center;
+}
+
+.variant-table__header-cell:nth-child(3),
+.variant-table__header-cell:nth-child(4) {
   text-align: right;
 }
 
@@ -52,6 +59,19 @@
 
 .variant-table__row--unavailable {
   opacity: 0.5;
+}
+
+.variant-table__cell {
+  text-align: left;
+}
+
+.variant-table__cell:nth-child(2) {
+  text-align: center;
+}
+
+.variant-table__cell:nth-child(3),
+.variant-table__cell:nth-child(4) {
+  text-align: right;
 }
 
 .variant-table__variant-info {
@@ -86,6 +106,13 @@
   margin: 0;
   text-transform: uppercase;
   letter-spacing: 0.05rem;
+}
+
+.variant-table__quantity-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
 }
 
 .variant-table__quantity {
@@ -152,9 +179,78 @@
   cursor: not-allowed;
 }
 
+.variant-table__info-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: rgba(var(--color-foreground), 0.5);
+}
+
+.variant-table__info-button:hover {
+  color: rgba(var(--color-foreground), 0.8);
+}
+
+.variant-table__tooltip {
+  position: absolute;
+  bottom: calc(100% + 0.8rem);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.6rem 1rem;
+  background: rgb(var(--color-foreground));
+  color: rgb(var(--color-background));
+  font-size: 1.1rem;
+  border-radius: 0.3rem;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.variant-table__tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 0.4rem solid transparent;
+  border-top-color: rgb(var(--color-foreground));
+}
+
+.variant-table__info-button:hover .variant-table__tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.variant-table__delete-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: rgba(var(--color-foreground), 0.4);
+}
+
+.variant-table__delete-button:hover {
+  color: rgb(var(--color-error));
+}
+
 .variant-table__price {
   font-size: 1.4rem;
   color: rgb(var(--color-foreground));
+  text-align: right;
 }
 
 .variant-table__price--sale {
@@ -185,6 +281,63 @@
   font-size: 1.2rem;
   color: rgba(var(--color-foreground), 0.6);
   font-style: italic;
+}
+
+.variant-table__footer {
+  display: grid;
+  grid-template-columns: 2fr 1fr 2fr;
+  gap: 1rem;
+  align-items: start;
+  padding: 2rem 0;
+  margin-top: 2rem;
+  border-top: 0.1rem solid rgba(var(--color-foreground), 0.1);
+  position: sticky;
+  bottom: 0;
+  background-color: rgb(var(--color-background));
+  z-index: 10;
+}
+
+.variant-table__view-cart {
+  max-width: fit-content;
+}
+
+.variant-table__footer-left {
+  text-align: left;
+}
+
+.variant-table__footer-center {
+  text-align: center;
+}
+
+.variant-table__footer-right {
+  text-align: right;
+}
+
+.variant-table__total-items,
+.variant-table__subtotal {
+  display: block;
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: rgb(var(--color-foreground));
+  margin-bottom: 0.4rem;
+  line-height: 1.2;
+}
+
+.variant-table__footer-label {
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: rgba(var(--color-foreground), 0.75);
+  letter-spacing: 0.08rem;
+  text-transform: uppercase;
+}
+
+.variant-table__footer-note {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: rgba(var(--color-foreground), 0.6);
+  margin-top: 0.8rem;
+  line-height: 1.4;
 }
 
 @media screen and (max-width: 749px) {
@@ -220,24 +373,26 @@
     gap: 0.5rem;
   }
 
-  .variant-table__price::before {
-    content: 'Price: ';
-    font-size: 1.2rem;
-    color: rgba(var(--color-foreground), 0.6);
-  }
-
-  .variant-table__total::before {
-    content: 'Total: ';
+  .variant-table__label--mobile {
+    display: inline;
     font-size: 1.2rem;
     color: rgba(var(--color-foreground), 0.6);
   }
 }
 
-/* Hide default buy buttons and quantity selector when variant table is present */
+.variant-table__label--mobile {
+  display: none;
+}
+
+/* Hide default buy buttons, quantity selector, and variant picker when variant table is present */
 .product__info-container .product-form,
 .product__info-container .product-form__quantity,
 .product__info-container .product-form__buttons,
 .product__info-container .shopify-payment-button,
-.product__info-container product-form {
+.product__info-container product-form,
+.product__info-container .product-form__input.product-form__input--dropdown,
+.product__info-container .product-form__input--pill,
+.product__info-container variant-selects,
+.product__info-container .no-js-hidden {
   display: none !important;
 }
