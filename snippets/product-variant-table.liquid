@@ -1,0 +1,168 @@
+{% comment %}
+  Renders a multi-variant quick-order table.
+  Accepts:
+  - product: {Object} product object.
+
+  Usage:
+  {% render 'product-variant-table', product: product %}
+{% endcomment %}
+
+{{ 'component-variant-table.css' | asset_url | stylesheet_tag }}
+
+<variant-table class="variant-table" data-section-id="{{ section.id }}">
+
+  <div class="variant-table__table">
+    <div class="variant-table__header">
+      <div class="variant-table__header-cell">Variant</div>
+      <div class="variant-table__header-cell">Quantity</div>
+      <div class="variant-table__header-cell">Price</div>
+      <div class="variant-table__header-cell">Variant Total</div>
+    </div>
+
+    {% for variant in product.variants %}
+      {% liquid
+        assign is_available = variant.available
+        assign variant_image = variant.featured_media | default: product.featured_media
+      %}
+
+      <div
+        class="variant-table__row{% unless is_available %} variant-table__row--unavailable{% endunless %}"
+        data-variant-id="{{ variant.id }}"
+        data-variant-price="{{ variant.price }}"
+      >
+        <div class="variant-table__cell variant-table__variant-info">
+          {% if variant_image %}
+            <img
+              src="{{ variant_image | image_url: width: 96 }}"
+              alt="{{ variant.title | escape }}"
+              class="variant-table__image"
+              width="48"
+              height="48"
+              loading="lazy"
+            >
+          {% endif %}
+          <div class="variant-table__variant-details">
+            <p class="variant-table__variant-title">{{ variant.title }}</p>
+            {% if variant.sku != blank %}
+              <p class="variant-table__sku">{{ variant.sku }}</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="variant-table__cell">
+          {% if is_available %}
+            <div class="variant-table__quantity-wrapper">
+              <button
+                type="button"
+                class="variant-table__info-button"
+                aria-label="Inventory information for {{ variant.title | escape }}"
+                data-variant-id="{{ variant.id }}"
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="8" cy="8" r="7.5" stroke="currentColor"/>
+                  <path d="M8 7V11M8 5V5.5" stroke="currentColor" stroke-linecap="round"/>
+                </svg>
+                <span class="variant-table__tooltip">
+                  {% if variant.quantity_rule.max != null %}
+                    {{ 'sections.variant_table.max_label' | t }}: {{ variant.quantity_rule.max }}
+                  {% else %}
+                    {{ 'sections.variant_table.unlimited' | t }}
+                  {% endif %}
+                </span>
+              </button>
+              <div class="variant-table__quantity">
+                <button
+                  type="button"
+                  class="variant-table__quantity-button"
+                  name="minus"
+                  aria-label="Decrease quantity of {{ variant.title | escape }}"
+                  data-variant-id="{{ variant.id }}"
+                >
+                  &minus;
+                </button>
+                <input
+                  type="number"
+                  class="variant-table__quantity-input"
+                  name="quantity"
+                  id="Quantity-{{ variant.id }}"
+                  value="0"
+                  min="0"
+                  {% if variant.quantity_rule.max != null %}
+                    max="{{ variant.quantity_rule.max }}"
+                  {% endif %}
+                  step="{{ variant.quantity_rule.increment | default: 1 }}"
+                  aria-label="Quantity of {{ variant.title | escape }}"
+                  data-variant-id="{{ variant.id }}"
+                >
+                <button
+                  type="button"
+                  class="variant-table__quantity-button"
+                  name="plus"
+                  aria-label="Increase quantity of {{ variant.title | escape }}"
+                  data-variant-id="{{ variant.id }}"
+                >
+                  &plus;
+                </button>
+              </div>
+              <button
+                type="button"
+                class="variant-table__delete-button"
+                name="delete"
+                aria-label="Remove {{ variant.title | escape }} from cart"
+                data-variant-id="{{ variant.id }}"
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M3 4H13M5.5 4V2.5C5.5 2.22386 5.72386 2 6 2H10C10.2761 2 10.5 2.22386 10.5 2.5V4M12.5 4V13.5C12.5 13.7761 12.2761 14 12 14H4C3.72386 14 3.5 13.7761 3.5 13.5V4H12.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M6.5 7V11M9.5 7V11" stroke="currentColor" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+            <div class="variant-table__error" role="alert" aria-live="polite" hidden></div>
+          {% else %}
+            <span class="variant-table__status">
+              {% if variant.inventory_quantity <= 0 and variant.inventory_policy != 'continue' %}
+                {{ 'products.product.sold_out' | t }}
+              {% else %}
+                {{ 'products.product.unavailable' | t }}
+              {% endif %}
+            </span>
+          {% endif %}
+        </div>
+
+        <div class="variant-table__cell variant-table__price">
+          <span class="variant-table__label variant-table__label--mobile">{{ 'sections.variant_table.price_label' | t }}: </span>
+          {% if variant.compare_at_price > variant.price %}
+            <span class="variant-table__price--sale">{{ variant.price | money_with_currency }}/ea</span>
+            <span class="variant-table__compare-price">{{ variant.compare_at_price | money_with_currency }}/ea</span>
+          {% else %}
+            {{ variant.price | money_with_currency }}/ea
+          {% endif %}
+        </div>
+
+        <div class="variant-table__cell variant-table__total" data-variant-total>
+          <span class="variant-table__label variant-table__label--mobile">{{ 'sections.variant_table.total_label' | t }}: </span>
+          {{ 0 | times: variant.price | money_with_currency }}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="variant-table__footer">
+    <div class="variant-table__footer-left">
+      <a href="{{ routes.cart_url }}" class="variant-table__view-cart button button--secondary">
+        {{ 'general.cart.view_empty_cart' | t }}
+      </a>
+    </div>
+    <div class="variant-table__footer-center">
+      <span class="variant-table__total-items" data-total-items>0</span>
+      <span class="variant-table__footer-label">{{ 'sections.variant_table.total_items' | t }}</span>
+    </div>
+    <div class="variant-table__footer-right">
+      <span class="variant-table__subtotal" data-product-subtotal>{{ 0 | money_with_currency }}</span>
+      <span class="variant-table__footer-label">{{ 'sections.variant_table.subtotal' | t }}</span>
+      <span class="variant-table__footer-note">{{ 'sections.variant_table.tax_note' | t }}</span>
+    </div>
+  </div>
+</variant-table>
+
+<script src="{{ 'variant-table.js' | asset_url }}" defer="defer"></script>
